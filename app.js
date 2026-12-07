@@ -2,7 +2,9 @@
 (function(){
   const root=document.documentElement;
   const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-  const saved=store.get('ps-theme');
+  let forced=null;try{forced=sessionStorage.getItem('ps-theme-q')}catch(e){}
+  // ?theme=light|dark (e.g. when embedded) wins for this tab until the visitor toggles
+  const saved=forced||store.get('ps-theme');
   if(saved) root.dataset.theme=saved;
   document.addEventListener('DOMContentLoaded',init);
 
@@ -13,7 +15,7 @@
     const moon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
     const paint=()=>{if(tb){tb.innerHTML=root.dataset.theme==='light'?moon:sun;tb.setAttribute('aria-label',root.dataset.theme==='light'?'Cambiar a modo oscuro':'Cambiar a modo claro')}};
     paint();
-    const apply=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';store.set('ps-theme',root.dataset.theme);paint();window.dispatchEvent(new Event('themechange'))};
+    const apply=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';store.set('ps-theme',root.dataset.theme);try{sessionStorage.removeItem('ps-theme-q')}catch(e){};paint();window.dispatchEvent(new Event('themechange'))};
     // cambio de tema suave: un círculo que se abre desde el botón (o fundido si el navegador no lo soporta)
     tb&&tb.addEventListener('click',e=>{
       const r=tb.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
